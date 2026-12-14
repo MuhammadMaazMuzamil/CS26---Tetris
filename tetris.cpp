@@ -1,3 +1,4 @@
+// Roll Number: BSCS-26052
 #include "picture.h"
 #include "helper.h"
 #include <iostream>
@@ -9,13 +10,18 @@ int main() {
     img.W = 300;
     img.H = 600;
 
-    cout << "Q: quit\n";
+    cout << "Q: quit\nC: clear screen\n";
 
     while (display(img, 60)) {
         if (is_key_pressed('Q')) {
             close_display();   // display() returns false next time, so the loop ends
         }
         // Your game goes here.
+        if (is_key_pressed('C')) {
+            clear_screen(img, 0, 0, 0);   // black
+        }
+        
+
     }
 
     return 0;

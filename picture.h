@@ -1,3 +1,4 @@
+// Roll Number: BSCS-26052
 #ifndef PICTURE_H
 #define PICTURE_H
 
@@ -6,6 +7,8 @@ struct Picture {
     int W;                              // width of the picture in use
     int H;                              // height of the picture in use
 };
+
+void clear_screen(Picture& img, unsigned char r, unsigned char g, unsigned char b);
 
 /*
 
