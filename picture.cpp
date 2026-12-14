@@ -14,3 +14,57 @@ void clear_screen(Picture& img, unsigned char r, unsigned char g, unsigned char 
         row++;
     }
 }
+
+void draw_cell(Picture& img, int row, int col, int colorId) {
+    if (row < 0 || row >= 20 || col < 0 || col >= 10) {
+        return;
+    }
+    unsigned char r = 0, g = 0, b = 0;
+    if (colorId == 1){
+        r = 255; g = 0; b = 0;
+    } 
+    else if (colorId == 2) {
+        r = 0; g = 255; b = 0;
+    } 
+    else if (colorId == 3) {
+        r = 0; g = 0; b = 255;
+    } 
+    else if (colorId == 4) {
+        r = 255; g = 255; b = 0;
+    } 
+    else if (colorId == 5) {
+        r = 255; g = 165; b = 0;
+    } 
+    else if (colorId == 6) {
+        r = 128; g = 0; b = 128;
+    } 
+    else if (colorId == 7) {
+        r = 0; g = 255; b = 255;
+    }
+    else {
+        r = 0; g = 0; b = 0;
+    }
+
+    row = row * 30;
+    col = col * 30;
+    int i = 0;
+    while (i < 30) {
+        int j = 0;
+        while (j < 30) {
+            if (row + i < img.H && col + j < img.W) {
+                if (i == 0 || i == 29 || j == 0 || j == 29) {
+                    img.pic[row + i][col + j][0] = 30;
+                    img.pic[row + i][col + j][1] = 30;
+                    img.pic[row + i][col + j][2] = 35;
+                }
+                else {
+                    img.pic[row + i][col + j][0] = r;
+                    img.pic[row + i][col + j][1] = g;
+                    img.pic[row + i][col + j][2] = b;
+                }
+            }
+            j++;
+        }
+        i++;
+    }
+}
