@@ -3,6 +3,7 @@
 #include "helper.h"
 #include <iostream>
 #include <cstdlib>
+#include "raylib.h"
 using namespace std;
 
 Picture img; // Draw everything into this Picture and display() will show it in a window.
@@ -89,6 +90,7 @@ int main() {
             }
             row++;
         }
+
         int i = 0;
         while (i < 4) {
             int j = 0;
@@ -100,8 +102,12 @@ int main() {
             }
             i++;
         }
-
-
+        if (is_key_pressed('A') || is_key_pressed(KEY_LEFT)) {
+            current_piece.col--;
+        }
+        if (is_key_pressed('D') || is_key_pressed(KEY_RIGHT)) {
+            current_piece.col++;
+        }
 
     }
 
