@@ -3,7 +3,6 @@
 #include "helper.h"
 #include <iostream>
 #include <cstdlib>
-#include "raylib.h"
 using namespace std;
 
 Picture img; // Draw everything into this Picture and display() will show it in a window.
@@ -60,26 +59,135 @@ void spawn_piece(Piece&p){
     p.col = 3;
 }
 
+bool can_place(int row, int col, int grid[4][4]) {
+    int i = 0;
+    while (i < 4) {
+        int j = 0;
+        while (j < 4) {
+            if (grid[i][j] != 0) {
+                int boardRow = row + i;
+                int boardCol = col + j;
+                if (boardRow < 0 || boardRow >= 20 || boardCol < 0 || boardCol >= 10 || board[boardRow][boardCol] != 0) {
+                    return false;
+                }
+            }
+            j++;
+        }
+        i++;
+    }
+    return true;
+}
+
+void rotate(Piece& current_piece) {
+    int rotated[4][4] = {0};
+    if (current_piece.type != 4) {
+        if (current_piece.type == 0) {
+            int i = 0;
+            while (i < 4) {
+                int j = 0;
+                while (j < 4) {
+                    rotated[j][3 - i] = current_piece.grid[i][j];
+                    j++;
+                }
+                i++;
+            }
+            if (can_place(current_piece.row, current_piece.col, rotated)) {
+                i = 0;
+                while (i < 4) {
+                    int j = 0;
+                    while (j < 4) {
+                        current_piece.grid[i][j] = rotated[i][j];
+                        j++;
+                    }
+                    i++;
+                }
+            }
+        }  
+        else {
+            int i = 0;
+            while (i < 3) {
+                int j = 0;
+                while (j < 3) {
+                    rotated[j][2 - i] = current_piece.grid[i][j];
+                    j++;
+                }
+                i++;
+            }
+            if (can_place(current_piece.row, current_piece.col, rotated)) {
+                i = 0;
+                while (i < 4) {
+                    int j = 0;
+                    while (j < 4) {
+                        current_piece.grid[i][j] = rotated[i][j];
+                        j++;
+                    }
+                    i++;
+                }
+            }
+        }
+    }
+}
+
 int main() {
     img.W = 300;
     img.H = 600;
 
-    cout << "Q: quit\n";
+    cout << "Q: quit\nA / Left Arrow: move left\nD / Right Arrow: move right\nS / Down Arrow: move down\n W / Up Arrow: rotate\n";
     Piece current_piece;
     spawn_piece(current_piece);
     double last_drop_time = get_time();
     double drop_interval = 0.5;
-
+    
     while (display(img, 60)) {
-        if (get_time() - last_drop_time >= drop_interval) {
-            current_piece.row++;
-            last_drop_time = get_time();
+        if (is_key_pressed('S') || is_key_pressed(264) || is_key_down('S') || is_key_down(264)) {
+            drop_interval = 0.05;
+        } else {
+            drop_interval = 0.5;
         }
 
+        if (get_time() - last_drop_time >= drop_interval) {
+            if (can_place(current_piece.row + 1, current_piece.col, current_piece.grid)) {
+                current_piece.row++;
+                last_drop_time = get_time();
+            }
+            else {
+                int i = 0;
+                while (i < 4) {
+                    int j = 0;
+                    while (j < 4) {
+                        if (current_piece.grid[i][j] != 0) {
+                            board[current_piece.row + i][current_piece.col + j] = current_piece.type + 1;
+                        }
+                        j++;
+                    }
+                    i++;
+                }
+                spawn_piece(current_piece);
+                last_drop_time = get_time();
+            }
+        }
+        
         if (is_key_pressed('Q')) {
             close_display();   // display() returns false next time, so the loop ends
         }
         // Your game goes here.
+        if (is_key_pressed('A') || is_key_pressed(263)) {
+            if (can_place(current_piece.row, current_piece.col - 1, current_piece.grid)) {
+                current_piece.col--;
+            }
+        }
+
+        if (is_key_pressed('D') || is_key_pressed(262)) {
+            if (can_place(current_piece.row, current_piece.col + 1, current_piece.grid)) {
+                current_piece.col++;
+            }
+        }
+
+
+        if (is_key_pressed('W') || is_key_pressed(265)) {
+            rotate(current_piece);
+        }
+
         clear_screen(img, 0, 0, 0);
         int row = 0;
         while (row < 20) {
@@ -101,12 +209,6 @@ int main() {
                 j++;
             }
             i++;
-        }
-        if (is_key_pressed('A') || is_key_pressed(KEY_LEFT)) {
-            current_piece.col--;
-        }
-        if (is_key_pressed('D') || is_key_pressed(KEY_RIGHT)) {
-            current_piece.col++;
         }
 
     }
