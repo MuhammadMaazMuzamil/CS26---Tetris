@@ -77,52 +77,54 @@ bool can_place(int row, int col, int grid[4][4]) {
 }
 
 void rotate(Piece& current_piece) {
+    if (current_piece.type == 4) {
+        return;
+    }
+
     int rotated[4][4] = {0};
-    if (current_piece.type != 4) {
-        if (current_piece.type == 0) {
-            int i = 0;
-            while (i < 4) {
-                int j = 0;
-                while (j < 4) {
-                    rotated[j][3 - i] = current_piece.grid[i][j];
-                    j++;
-                }
-                i++;
-            }
-            if (can_place(current_piece.row, current_piece.col, rotated)) {
-                i = 0;
-                while (i < 4) {
-                    int j = 0;
-                    while (j < 4) {
-                        current_piece.grid[i][j] = rotated[i][j];
-                        j++;
-                    }
-                    i++;
-                }
-            }
-        }  
-        else {
-            int i = 0;
-            while (i < 3) {
-                int j = 0;
-                while (j < 3) {
-                    rotated[j][2 - i] = current_piece.grid[i][j];
-                    j++;
-                }
-                i++;
-            }
-            if (can_place(current_piece.row, current_piece.col, rotated)) {
-                i = 0;
-                while (i < 4) {
-                    int j = 0;
-                    while (j < 4) {
-                        current_piece.grid[i][j] = rotated[i][j];
-                        j++;
-                    }
-                    i++;
-                }
-            }
+    int size =  3;
+    if (current_piece.type == 0) {
+        size = 4;
+    }
+
+    int i = 0;
+    while (i < size) {
+        int j = 0;
+        while (j < size) {
+            rotated[j][size - 1 - i] = current_piece.grid[i][j];
+            j++;
         }
+        i++;
+    }
+
+    int shift = 0;
+    if (!can_place(current_piece.row, current_piece.col, rotated)) {
+        if (can_place(current_piece.row, current_piece.col - 1, rotated)) {
+            shift = -1;
+        }
+        else if (can_place(current_piece.row, current_piece.col + 1, rotated)) {
+            shift = 1;
+        }
+        else if (can_place(current_piece.row, current_piece.col - 2, rotated)) {
+            shift = -2;
+        }
+        else if (can_place(current_piece.row, current_piece.col + 2, rotated)) {
+            shift = 2;
+        }
+        else {
+            return;
+        }
+    }
+
+    current_piece.col += shift;
+    i = 0;
+    while (i < 4) {
+        int j = 0;
+        while (j < 4) {
+            current_piece.grid[i][j] = rotated[i][j];
+            j++;
+        }
+        i++;
     }
 }
 
