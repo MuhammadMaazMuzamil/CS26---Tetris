@@ -171,11 +171,21 @@ int main() {
 
     cout << "Q: quit\nA / Left Arrow: move left\nD / Right Arrow: move right\nS / Down Arrow: move down\n W / Up Arrow: rotate\n";
     Piece current_piece;
-    spawn_piece(current_piece);
     double last_drop_time = get_time();
     double drop_interval = 0.5;
+    bool seeded = false;
     
     while (display(img, 60)) {
+        if (!seeded) {
+            if (get_time() <= 0) {
+                continue;
+            }
+            srand((unsigned int)(get_time() * 100000));
+            spawn_piece(current_piece);
+            last_drop_time = get_time();
+            seeded = true;
+        }
+
         if (is_key_pressed('S') || is_key_pressed(264) || is_key_down('S') || is_key_down(264)) {
             drop_interval = 0.05;
         } else {
@@ -215,7 +225,7 @@ int main() {
                     close_display();
                     break;
                 }
-                
+
                 last_drop_time = get_time();
             }
         }
