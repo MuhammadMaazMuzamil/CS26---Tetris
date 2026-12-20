@@ -269,11 +269,14 @@ void draw_hud(Picture& img, int score, Piece& next_piece) {
     int_to_text(score, score_text);
     draw_text(img, score_text, 345, 300, 4, 255, 255, 255);
 
-
-    draw_text(img, "WASD MOVE", 320, 440, 2, 160, 160, 175);
-    draw_text(img, "W ROTATE", 320, 465, 2, 160, 160, 175);
-    draw_text(img, "ESC PAUSE", 320, 490, 2, 160, 160, 175);
-    draw_text(img, "Q QUIT", 320, 515, 2, 160, 160, 175);
+    draw_text(img, "A/<- LEFT", 320, 410, 3, 160, 160, 175);
+    draw_text(img, "D/-> RIGHT", 320, 435, 3, 160, 160, 175);
+    draw_text(img, "S/| SPEED UP", 320, 460, 3, 160, 160, 175);
+    draw_text(img, "W/^ ROTATE", 320, 485, 3, 160, 160, 175);
+    draw_text(img, "SPC INS DROP", 320, 510, 3, 160, 160, 175);
+    draw_text(img, "ESC PAUSE", 320, 535, 3, 160, 160, 175);
+    draw_text(img, "Q QUIT", 320, 560, 3, 160, 160, 175);
+    
 }
 
 void reset_game(Piece& current_piece, Piece& next_piece, int& score, double& last_drop_time, int& state) {
@@ -384,6 +387,13 @@ int main() {
     
             if (is_key_pressed('W') || is_key_pressed(265)) {
                 rotate(current_piece);
+            }
+
+            if (is_key_pressed(32)) {
+                while (can_place(current_piece.row + 1, current_piece.col, current_piece.grid)) {
+                    current_piece.row++;
+                }
+                last_drop_time = get_time() - drop_interval;
             }
     
             clear_screen(img, 0, 0, 0);
