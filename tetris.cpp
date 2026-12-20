@@ -202,12 +202,20 @@ int main() {
                 int cleared = clear_lines();
                 if (cleared > 0 && cleared < 4) {
                     score += (cleared * 200) - 100;
+                    cout << "Score: " << score << endl;
                 }
                 else if (cleared == 4){
                     score += 800;
+                    cout << "Score: " << score << endl;
                 }
-                cout << "Score: " << score << endl;
                 spawn_piece(current_piece);
+                
+                if (!can_place(current_piece.row, current_piece.col, current_piece.grid)) {
+                    cout << "Game Over! Final Score: " << score << endl;
+                    close_display();
+                    break;
+                }
+
                 last_drop_time = get_time();
             }
         }
