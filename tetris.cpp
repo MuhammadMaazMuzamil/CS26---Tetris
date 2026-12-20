@@ -172,6 +172,46 @@ bool is_clicked(int x, int y, int w, int h) {
     return (pos.x >= x && pos.x < x + w && pos.y >= y && pos.y < y + h);
 }
 
+void draw_board(Picture& img) {
+    int row = 0;
+    while (row < 20) {
+        int col = 0;
+        while (col < 10) {
+            draw_cell(img, row, col, board[row][col]);
+            col++;
+        }
+        row++;
+    }
+}
+
+void draw_piece(Picture& img, const Piece& p) {
+    int i = 0;
+    while (i < 4) {
+        int j = 0;
+        while (j < 4) {
+            if (p.grid[i][j] != 0) {
+                draw_cell(img, p.row + i, p.col + j, p.type + 1);
+            }
+            j++;
+        }
+        i++;
+    }
+}
+
+void lock_piece(const Piece& p) {
+    int i = 0;
+    while (i < 4) {
+        int j = 0;
+        while (j < 4) {
+            if (p.grid[i][j] != 0) {
+                board[p.row + i][p.col + j] = p.type + 1;
+            }
+            j++;
+        }
+        i++;
+    }
+}
+
 int main() {
     int score = 0;
     img.W = 480;
@@ -229,17 +269,7 @@ int main() {
                     last_drop_time = get_time();
                 }
                 else {
-                    int i = 0;
-                    while (i < 4) {
-                        int j = 0;
-                        while (j < 4) {
-                            if (current_piece.grid[i][j] != 0) {
-                                board[current_piece.row + i][current_piece.col + j] = current_piece.type + 1;
-                            }
-                            j++;
-                        }
-                        i++;
-                    }
+                    lock_piece(current_piece);
                     int cleared = clear_lines();
                     if (cleared > 0 && cleared < 4) {
                         score += (cleared * 200) - 100;
@@ -278,52 +308,14 @@ int main() {
             }
     
             clear_screen(img, 0, 0, 0);
-            int row = 0;
-            while (row < 20) {
-                int col = 0;
-                while (col < 10) {
-                    draw_cell(img, row, col, board[row][col]);
-                    col++;
-                }
-                row++;
-            }
-    
-            int i = 0;
-            while (i < 4) {
-                int j = 0;
-                while (j < 4) {
-                    if (current_piece.grid[i][j] != 0) {
-                        draw_cell(img, current_piece.row + i, current_piece.col + j, current_piece.type + 1);
-                    }
-                    j++;
-                }
-                i++;
-            }
+            draw_board(img);
+            draw_piece(img, current_piece);
     
         }
         else if (state == 2){
             clear_screen(img, 0, 0, 0);
-            int row = 0;
-            while (row < 20) {
-                int col = 0;
-                while (col < 10) {
-                    draw_cell(img, row, col, board[row][col]);
-                    col++;
-                }
-                row++;
-            }
-
-            int i = 0;
-            while (i < 4) {
-                int j = 0;
-                while (j < 4) {
-                    if (current_piece.grid[i][j] != 0) {
-                        draw_cell(img, current_piece.row + i, current_piece.col + j, current_piece.type + 1);
-                    }
-                    j++;
-                }
-                i++;
-            }
+            draw_board(img);
+            draw_piece(img, current_piece);
 
             draw_text(img, "PAUSED", 182, 100, 5, 255, 255, 255);
             draw_rect(img, 140, 280, 200, 50, 40, 180, 90);
@@ -336,15 +328,7 @@ int main() {
         }
         else if (state == 3) {
             clear_screen(img, 0, 0, 0);
-            int row = 0;
-            while (row < 20) {
-                int col = 0;
-                while (col < 10) {
-                    draw_cell(img, row, col, board[row][col]);
-                    col++;
-                }
-                row++;
-            }
+            draw_board(img);
 
             draw_text(img, "GAME OVER", 152, 100, 5, 255, 255, 255);
             draw_rect(img, 140, 280, 200, 50, 40, 180, 90);
