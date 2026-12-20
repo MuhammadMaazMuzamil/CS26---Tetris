@@ -1,7 +1,7 @@
 // Roll Number: BSCS-26052
 #include "picture.h"
 
-const int FONT[42][5][3] = {
+const int FONT[44][5][3] = {
     {
         {1, 1, 1},
         {1, 0, 1},
@@ -295,8 +295,21 @@ const int FONT[42][5][3] = {
         {1, 1, 1},
         {0, 0, 0},
         {0, 0, 0}
+    },
+    {
+        {1, 0, 0},
+        {1, 0, 0},
+        {1, 0, 0},
+        {0, 0, 0},
+        {1, 0, 0}
+    },
+    {
+        {0, 0, 0},
+        {1, 0, 0},
+        {0, 0, 0},
+        {1, 0, 0},
+        {0, 0, 0}
     }
-
 };
 
 void clear_screen(Picture& img, unsigned char r, unsigned char g, unsigned char b) {
@@ -417,6 +430,12 @@ void draw_text(Picture& img, const char* text, int x, int y, int scale, int r, i
         }
         else if (c == '-') {
             index = 41;
+        }
+        else if (c == '!') {
+            index = 42;
+        }
+        else if (c == ':') {
+            index = 43;
         }
         
         if (index != -1) {

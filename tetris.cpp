@@ -45,7 +45,7 @@ struct Piece{
 };
 
 void spawn_piece(Piece&p){
-    p.type = rand() % 7;
+    p.type = 4;
     int row = 0;
     while(row < 4){
         int col = 0;
@@ -335,7 +335,7 @@ void draw_hud(Picture& img, int score, int high_score, Piece& next_piece) {
     
 }
 
-void reset_game(Piece& current_piece, Piece& next_piece, int& score, double& last_drop_time, int& state) {
+void reset_game(Piece& current_piece, Piece& next_piece, int& score, double& last_drop_time, int& state, bool& new_best) {
     int row = 0;
     while (row < 20) {
         int col = 0;
@@ -346,6 +346,7 @@ void reset_game(Piece& current_piece, Piece& next_piece, int& score, double& las
         row++;
     }
     score = 0;
+    new_best = false;
     spawn_piece(current_piece);
     spawn_piece(next_piece);
     last_drop_time = get_time();
@@ -363,6 +364,7 @@ int main() {
     double last_drop_time = get_time();
     double drop_interval = 0.5;
     bool seeded = false;
+    bool new_best = false;
 
     int state = 0;  //0=menu, 1=playing, 2=paused, 3=gameover
     
@@ -422,8 +424,9 @@ int main() {
                     if (score > high_score) {
                         high_score = score;
                         save_high_score(high_score);
+                        new_best = true;
                     }
-                    
+
                     current_piece = next_piece;
                     spawn_piece(next_piece);
                     if (!can_place(current_piece.row, current_piece.col, current_piece.grid)) {
@@ -491,7 +494,7 @@ int main() {
             }
             
             if (is_clicked(140, 270, 200, 50)) {
-                reset_game(current_piece, next_piece, score, last_drop_time, state);
+                reset_game(current_piece, next_piece, score, last_drop_time, state, new_best);
             }
 
             if (is_clicked(140, 340, 200, 50)) {
@@ -503,22 +506,31 @@ int main() {
             draw_board(img);
             draw_hud(img, score, high_score, next_piece);
 
-            draw_rect(img, 118, 78, 244, 304, 120, 120, 140);
-            draw_rect(img, 120, 80, 240, 300, 20, 20, 25);
+            draw_rect(img, 118, 78, 244, 344, 120, 120, 140);
+            draw_rect(img, 120, 80, 240, 340, 20, 20, 25);
 
-            draw_text(img, "GAME OVER", 152, 110, 5, 255, 255, 255);
+            draw_text(img, "GAME OVER", 152, 105, 5, 255, 255, 255);
 
-            draw_rect(img, 140, 200, 200, 50, 40, 180, 90);
-            draw_text(img, "RETRY", 202, 215, 4, 255, 255, 255);
-
-            draw_rect(img, 140, 270, 200, 50, 190, 55, 55);
-            draw_text(img, "QUIT", 210, 285, 4, 255, 255, 255);
-
-            if (is_clicked(140, 200, 200, 50) || is_key_pressed(257)) {
-                reset_game(current_piece, next_piece, score, last_drop_time, state);
+            if (new_best) {
+                draw_text(img, "NEW BEST!", 186, 160, 3, 255, 215, 0);
             }
 
-            if (is_clicked(140, 270, 200, 50)) {
+            char final_score[16];
+            int_to_text(score, final_score);
+            draw_text(img, "SCORE:", 168, 195, 3, 200, 200, 220);
+            draw_text(img, final_score, 250, 195, 3, 255, 255, 255);
+
+            draw_rect(img, 140, 240, 200, 50, 40, 180, 90);
+            draw_text(img, "RETRY", 202, 255, 4, 255, 255, 255);
+
+            draw_rect(img, 140, 310, 200, 50, 190, 55, 55);
+            draw_text(img, "QUIT", 210, 325, 4, 255, 255, 255);
+
+            if (is_clicked(140, 240, 200, 50) || is_key_pressed(257)) {
+                reset_game(current_piece, next_piece, score, last_drop_time, state, new_best);
+            }
+
+            if (is_clicked(140, 310, 200, 50)) {
                 close_display();
             }
         }
