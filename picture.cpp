@@ -68,3 +68,21 @@ void draw_cell(Picture& img, int row, int col, int colorId) {
         i++;
     }
 }
+
+void draw_rect(Picture& img, int x, int y, int w, int h, int r, int g, int b) {
+    int i = y;
+    while (i < y + h) {
+        if (i >= 0 && i < img.H) {
+            int j = x;
+            while (j < x + w) {
+                if (j >= 0 && j < img.W) {
+                    img.pic[i][j][0] = r;
+                    img.pic[i][j][1] = g;
+                    img.pic[i][j][2] = b;
+                }
+                j++;
+            }
+        }
+        i++;
+    }
+}
