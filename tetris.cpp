@@ -128,7 +128,44 @@ void rotate(Piece& current_piece) {
     }
 }
 
+int clear_lines() {
+    int lines_cleared = 0;
+    int row = 19;
+    while (row >= 0) {
+        bool full_line = true;
+        int col = 0;
+        while (col < 10) {
+            if (board[row][col] == 0) {
+                full_line = false;
+                break;
+            }
+            col++;
+        }
+        if (full_line) {
+            lines_cleared++;
+            int r = row;
+            while (r > 0) {
+                int c = 0;
+                while (c < 10) {
+                    board[r][c] = board[r - 1][c];
+                    c++;
+                }
+                r--;
+            }
+            int c = 0;
+            while (c < 10) {
+                board[0][c] = 0;
+                c++;
+            }
+            row++;
+        }
+        row--;
+    }
+    return lines_cleared;
+}
+
 int main() {
+    int score = 0;
     img.W = 300;
     img.H = 600;
 
@@ -162,6 +199,14 @@ int main() {
                     }
                     i++;
                 }
+                int cleared = clear_lines();
+                if (cleared > 0 && cleared < 4) {
+                    score += (cleared * 200) - 100;
+                }
+                else if (cleared == 4){
+                    score += 800;
+                }
+                cout << "Score: " << score << endl;
                 spawn_piece(current_piece);
                 last_drop_time = get_time();
             }
