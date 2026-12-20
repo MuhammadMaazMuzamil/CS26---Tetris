@@ -1,9 +1,7 @@
 // Roll Number: BSCS-26052
 #include "picture.h"
 #include "helper.h"
-#include <iostream>
 #include <cstdlib>
-using namespace std;
 
 Picture img; // Draw everything into this Picture and display() will show it in a window.
 int board[20][10] = {0};
@@ -212,12 +210,50 @@ void lock_piece(const Piece& p) {
     }
 }
 
+void int_to_text(int num, char text[]) {
+    if (num == 0) {
+        text[0] = '0';
+        text[1] = '\0';
+        return;
+    }
+
+    char temp[16];
+    int len = 0;
+    while (num > 0) {
+        temp[len] = (num % 10) + '0';
+        num /= 10;
+        len++;
+    }
+
+    int i = 0;
+    while (i < len) {
+        text[i] = temp[len - 1 - i];
+        i++;
+    }
+    text[len] = '\0';
+} 
+
+void draw_hud(Picture& img, int score) {
+    draw_rect(img, 300, 0, 180, 600, 25, 25, 30);
+    draw_rect(img, 300, 0, 2, 600, 100, 100, 120);
+
+    draw_text(img, "SCORE", 345, 60, 4, 200, 200, 220);
+
+    char score_text[16];
+    int_to_text(score, score_text);
+    draw_text(img, score_text, 345, 100, 4, 255, 255, 255);
+
+    draw_text(img, "WASD MOVE", 320, 440, 2, 160, 160, 175);
+    draw_text(img, "W ROTATE", 320, 465, 2, 160, 160, 175);
+    draw_text(img, "ESC PAUSE", 320, 490, 2, 160, 160, 175);
+    draw_text(img, "Q QUIT", 320, 515, 2, 160, 160, 175);
+}
+
 int main() {
     int score = 0;
     img.W = 480;
     img.H = 600;
 
-    cout << "Q: quit\nA / Left Arrow: move left\nD / Right Arrow: move right\nS / Down Arrow: move down\n W / Up Arrow: rotate\n";
     Piece current_piece;
     double last_drop_time = get_time();
     double drop_interval = 0.5;
@@ -273,16 +309,13 @@ int main() {
                     int cleared = clear_lines();
                     if (cleared > 0 && cleared < 4) {
                         score += (cleared * 200) - 100;
-                        cout << "Score: " << score << endl;
                     }
                     else if (cleared == 4){
                         score += 800;
-                        cout << "Score: " << score << endl;
                     }
                     spawn_piece(current_piece);
                     
                     if (!can_place(current_piece.row, current_piece.col, current_piece.grid)) {
-                        cout << "Game Over! Final Score: " << score << endl;
                         state = 3;
                     }
     
@@ -309,12 +342,14 @@ int main() {
     
             clear_screen(img, 0, 0, 0);
             draw_board(img);
+            draw_hud(img, score);
             draw_piece(img, current_piece);
     
         }
         else if (state == 2){
             clear_screen(img, 0, 0, 0);
             draw_board(img);
+            draw_hud(img, score);
             draw_piece(img, current_piece);
 
             draw_text(img, "PAUSED", 182, 100, 5, 255, 255, 255);
@@ -329,6 +364,7 @@ int main() {
         else if (state == 3) {
             clear_screen(img, 0, 0, 0);
             draw_board(img);
+            draw_hud(img, score);
 
             draw_text(img, "GAME OVER", 152, 100, 5, 255, 255, 255);
             draw_rect(img, 140, 280, 200, 50, 40, 180, 90);
