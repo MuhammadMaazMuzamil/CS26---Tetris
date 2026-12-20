@@ -249,6 +249,22 @@ void draw_hud(Picture& img, int score) {
     draw_text(img, "Q QUIT", 320, 515, 2, 160, 160, 175);
 }
 
+void reset_game(Piece& current_piece, int& score, double& last_drop_time, int& state) {
+    int row = 0;
+    while (row < 20) {
+        int col = 0;
+        while (col < 10) {
+            board[row][col] = 0;
+            col++;
+        }
+        row++;
+    }
+    score = 0;
+    spawn_piece(current_piece);
+    last_drop_time = get_time();
+    state = 1;
+}
+
 int main() {
     int score = 0;
     img.W = 480;
@@ -352,13 +368,31 @@ int main() {
             draw_hud(img, score);
             draw_piece(img, current_piece);
 
-            draw_text(img, "PAUSED", 182, 100, 5, 255, 255, 255);
-            draw_rect(img, 140, 280, 200, 50, 40, 180, 90);
-            draw_text(img, "RESUME", 194, 295, 4, 255, 255, 255);
+            draw_rect(img, 118, 78, 244, 344, 120, 120, 140);
+            draw_rect(img, 120, 80, 240, 340, 20, 20, 25);
+            
+            draw_text(img, "PAUSED", 182, 110, 5, 255, 255, 255);
 
-            if (is_clicked(140, 280, 200, 50) || is_key_pressed(256)) {
+            draw_rect(img, 140, 200, 200, 50, 40, 180, 90);
+            draw_text(img, "RESUME", 194, 215, 4, 255, 255, 255);
+
+            draw_rect(img, 140, 270, 200, 50, 210, 140, 40);
+            draw_text(img, "RESTART", 186, 285, 4, 255, 255, 255);
+
+            draw_rect(img, 140, 340, 200, 50, 190, 55, 55);
+            draw_text(img, "QUIT", 210, 355, 4, 255, 255, 255);
+
+            if (is_clicked(140, 200, 200, 50) || is_key_pressed(256)) {
                 state = 1;
                 last_drop_time = get_time();
+            }
+            
+            if (is_clicked(140, 270, 200, 50)) {
+                reset_game(current_piece, score, last_drop_time, state);
+            }
+
+            if (is_clicked(140, 340, 200, 50)) {
+                close_display();
             }
         }
         else if (state == 3) {
@@ -366,24 +400,23 @@ int main() {
             draw_board(img);
             draw_hud(img, score);
 
-            draw_text(img, "GAME OVER", 152, 100, 5, 255, 255, 255);
-            draw_rect(img, 140, 280, 200, 50, 40, 180, 90);
-            draw_text(img, "RETRY", 202, 295, 4, 255, 255, 255);
+            draw_rect(img, 118, 78, 244, 304, 120, 120, 140);
+            draw_rect(img, 120, 80, 240, 300, 20, 20, 25);
 
-            if (is_clicked(140, 280, 200, 50) || is_key_pressed(257)) {
-                int row = 0;
-                while (row < 20) {
-                    int col = 0;
-                    while (col < 10) {
-                        board[row][col] = 0;
-                        col++;
-                    }
-                    row++;
-                }
-                score = 0;
-                spawn_piece(current_piece);
-                last_drop_time = get_time();
-                state = 1;
+            draw_text(img, "GAME OVER", 152, 110, 5, 255, 255, 255);
+
+            draw_rect(img, 140, 200, 200, 50, 40, 180, 90);
+            draw_text(img, "RETRY", 202, 215, 4, 255, 255, 255);
+
+            draw_rect(img, 140, 270, 200, 50, 190, 55, 55);
+            draw_text(img, "QUIT", 210, 285, 4, 255, 255, 255);
+
+            if (is_clicked(140, 200, 200, 50) || is_key_pressed(257)) {
+                reset_game(current_piece, score, last_drop_time, state);
+            }
+
+            if (is_clicked(140, 270, 200, 50)) {
+                close_display();
             }
         }
     }
