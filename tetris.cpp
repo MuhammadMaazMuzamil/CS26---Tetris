@@ -2,6 +2,8 @@
 #include "picture.h"
 #include "helper.h"
 #include <cstdlib>
+#include <fstream>
+using namespace std;
 
 Picture img; // Draw everything into this Picture and display() will show it in a window.
 int board[20][10] = {0};
@@ -264,7 +266,25 @@ void int_to_text(int num, char text[]) {
     text[len] = '\0';
 } 
 
-void draw_hud(Picture& img, int score, Piece& next_piece) {
+int load_high_score() {
+    ifstream ip("highscore.txt");
+    int hs = 0;
+    if (ip) {
+        ip >> hs;
+        ip.close();
+    }
+    return hs;
+}
+
+void save_high_score(int hs) {
+    ofstream op("highscore.txt");
+    if (op) {
+        op << hs;
+        op.close();
+    }
+}
+
+void draw_hud(Picture& img, int score, int high_score, Piece& next_piece) {
     draw_rect(img, 300, 0, 180, 600, 25, 25, 30);
     draw_rect(img, 300, 0, 2, 600, 100, 100, 120);
 
@@ -294,11 +314,16 @@ void draw_hud(Picture& img, int score, Piece& next_piece) {
         }
         i++;
     }
-    draw_text(img, "SCORE", 345, 260, 4, 200, 200, 220);
 
+    draw_text(img, "SCORE", 345, 240, 4, 200, 200, 220);
     char score_text[16];
     int_to_text(score, score_text);
-    draw_text(img, score_text, 345, 300, 4, 255, 255, 255);
+    draw_text(img, score_text, 345, 275, 4, 255, 255, 255);
+
+    draw_text(img, "BEST", 352, 320, 4, 200, 200, 220);
+    char best_text[16];
+    int_to_text(high_score, best_text);
+    draw_text(img, best_text, 352, 355, 4, 255, 215, 0);
 
     draw_text(img, "A/<- LEFT", 320, 410, 3, 160, 160, 175);
     draw_text(img, "D/-> RIGHT", 320, 435, 3, 160, 160, 175);
@@ -329,6 +354,7 @@ void reset_game(Piece& current_piece, Piece& next_piece, int& score, double& las
 
 int main() {
     int score = 0;
+    int high_score = load_high_score();
     img.W = 480;
     img.H = 600;
 
@@ -390,9 +416,14 @@ int main() {
                     if (cleared > 0 && cleared < 4) {
                         score += (cleared * 200) - 100;
                     }
-                    else if (cleared == 4){
+                    else if (cleared == 4) {
                         score += 800;
                     }
+                    if (score > high_score) {
+                        high_score = score;
+                        save_high_score(high_score);
+                    }
+                    
                     current_piece = next_piece;
                     spawn_piece(next_piece);
                     if (!can_place(current_piece.row, current_piece.col, current_piece.grid)) {
@@ -429,7 +460,7 @@ int main() {
     
             clear_screen(img, 0, 0, 0);
             draw_board(img);
-            draw_hud(img, score, next_piece);
+            draw_hud(img, score, high_score, next_piece);
             draw_ghost(img, current_piece);
             draw_piece(img, current_piece);
     
@@ -437,7 +468,7 @@ int main() {
         else if (state == 2){
             clear_screen(img, 0, 0, 0);
             draw_board(img);
-            draw_hud(img, score, next_piece);
+            draw_hud(img, score, high_score, next_piece);
             draw_piece(img, current_piece);
 
             draw_rect(img, 118, 78, 244, 344, 120, 120, 140);
@@ -470,7 +501,7 @@ int main() {
         else if (state == 3) {
             clear_screen(img, 0, 0, 0);
             draw_board(img);
-            draw_hud(img, score, next_piece);
+            draw_hud(img, score, high_score, next_piece);
 
             draw_rect(img, 118, 78, 244, 304, 120, 120, 140);
             draw_rect(img, 120, 80, 240, 300, 20, 20, 25);
