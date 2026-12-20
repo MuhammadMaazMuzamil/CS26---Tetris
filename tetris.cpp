@@ -215,7 +215,7 @@ int main() {
                     close_display();
                     break;
                 }
-
+                
                 last_drop_time = get_time();
             }
         }
