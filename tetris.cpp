@@ -184,6 +184,35 @@ void draw_board(Picture& img) {
     }
 }
 
+void draw_ghost(Picture& img, Piece& p) {
+    int ghost_row = p.row;
+    while (can_place(ghost_row + 1, p.col, (int(*)[4])p.grid)) {
+        ghost_row++;
+    }
+    
+    int colors[7][3] = {{255, 0, 0}, {0, 255, 0}, {0, 0, 255}, {255, 255, 0}, {255, 165, 0}, {128, 0, 128}, {0, 255, 255}};
+    int r = colors[p.type][0];
+    int g = colors[p.type][1];
+    int b = colors[p.type][2];
+
+    int i = 0;
+    while (i < 4) {
+        int j = 0;
+        while (j < 4) {
+            if (p.grid[i][j] != 0) {
+                int x = (p.col + j) * 30;
+                int y = (ghost_row + i) * 30;
+                draw_rect(img, x + 1, y + 1, 28, 2, r, g, b);
+                draw_rect(img, x + 1, y + 27, 28, 2, r, g, b);
+                draw_rect(img, x + 1, y + 1, 2, 28, r, g, b);
+                draw_rect(img, x + 27, y + 1, 2, 28, r, g, b);
+            }
+            j++;
+        }
+        i++;
+    }
+}
+
 void draw_piece(Picture& img, const Piece& p) {
     int i = 0;
     while (i < 4) {
@@ -401,6 +430,7 @@ int main() {
             clear_screen(img, 0, 0, 0);
             draw_board(img);
             draw_hud(img, score, next_piece);
+            draw_ghost(img, current_piece);
             draw_piece(img, current_piece);
     
         }
