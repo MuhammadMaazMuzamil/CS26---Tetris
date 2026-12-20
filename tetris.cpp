@@ -164,9 +164,17 @@ int clear_lines() {
     return lines_cleared;
 }
 
+bool is_clicked(int x, int y, int w, int h) {
+    if (!is_mouse_left_pressed()) {
+        return false;
+    }
+    Position pos = get_mouse_pos();
+    return (pos.x >= x && pos.x < x + w && pos.y >= y && pos.y < y + h);
+}
+
 int main() {
     int score = 0;
-    img.W = 300;
+    img.W = 480;
     img.H = 600;
 
     cout << "Q: quit\nA / Left Arrow: move left\nD / Right Arrow: move right\nS / Down Arrow: move down\n W / Up Arrow: rotate\n";
@@ -174,108 +182,191 @@ int main() {
     double last_drop_time = get_time();
     double drop_interval = 0.5;
     bool seeded = false;
+
+    int state = 0;  //0=menu, 1=playing, 2=paused, 3=gameover
     
     while (display(img, 60)) {
-        if (!seeded) {
-            if (get_time() <= 0) {
-                continue;
-            }
-            srand((unsigned int)(get_time() * 100000));
-            spawn_piece(current_piece);
-            last_drop_time = get_time();
-            seeded = true;
-        }
-
-        if (is_key_pressed('S') || is_key_pressed(264) || is_key_down('S') || is_key_down(264)) {
-            drop_interval = 0.05;
-        } else {
-            drop_interval = 0.5;
-        }
-
-        if (get_time() - last_drop_time >= drop_interval) {
-            if (can_place(current_piece.row + 1, current_piece.col, current_piece.grid)) {
-                current_piece.row++;
-                last_drop_time = get_time();
-            }
-            else {
-                int i = 0;
-                while (i < 4) {
-                    int j = 0;
-                    while (j < 4) {
-                        if (current_piece.grid[i][j] != 0) {
-                            board[current_piece.row + i][current_piece.col + j] = current_piece.type + 1;
-                        }
-                        j++;
-                    }
-                    i++;
-                }
-                int cleared = clear_lines();
-                if (cleared > 0 && cleared < 4) {
-                    score += (cleared * 200) - 100;
-                    cout << "Score: " << score << endl;
-                }
-                else if (cleared == 4){
-                    score += 800;
-                    cout << "Score: " << score << endl;
-                }
-                spawn_piece(current_piece);
-                
-                if (!can_place(current_piece.row, current_piece.col, current_piece.grid)) {
-                    cout << "Game Over! Final Score: " << score << endl;
-                    close_display();
-                    break;
-                }
-
-                last_drop_time = get_time();
-            }
-        }
-        
         if (is_key_pressed('Q')) {
             close_display();   // display() returns false next time, so the loop ends
         }
-        // Your game goes here.
-        if (is_key_pressed('A') || is_key_pressed(263)) {
-            if (can_place(current_piece.row, current_piece.col - 1, current_piece.grid)) {
-                current_piece.col--;
+
+        if (state == 0){
+            clear_screen(img, 0, 0, 0);
+            draw_text(img, "TETRIS", 171, 100, 6, 255, 255, 255);
+            draw_rect(img, 140, 280, 200, 50, 40, 180, 90);
+            draw_text(img, "START", 202, 295, 4, 255, 255, 255);
+
+            if (is_clicked(140, 280, 200, 50) || is_key_pressed(257)) {
+                state = 1;
+                last_drop_time = get_time();
             }
         }
-
-        if (is_key_pressed('D') || is_key_pressed(262)) {
-            if (can_place(current_piece.row, current_piece.col + 1, current_piece.grid)) {
-                current_piece.col++;
-            }
-        }
-
-
-        if (is_key_pressed('W') || is_key_pressed(265)) {
-            rotate(current_piece);
-        }
-
-        clear_screen(img, 0, 0, 0);
-        int row = 0;
-        while (row < 20) {
-            int col = 0;
-            while (col < 10) {
-                draw_cell(img, row, col, board[row][col]);
-                col++;
-            }
-            row++;
-        }
-
-        int i = 0;
-        while (i < 4) {
-            int j = 0;
-            while (j < 4) {
-                if (current_piece.grid[i][j] != 0) {
-                    draw_cell(img, current_piece.row + i, current_piece.col + j, current_piece.type + 1);
+        else if (state == 1) {
+            if (!seeded) {
+                if (get_time() <= 0) {
+                    continue;
                 }
-                j++;
+                srand((unsigned int)(get_time() * 100000));
+                spawn_piece(current_piece);
+                last_drop_time = get_time();
+                seeded = true;
             }
-            i++;
+
+            if (is_key_pressed(256)) {
+                state = 2;
+            }
+    
+            if (is_key_pressed('S') || is_key_pressed(264) || is_key_down('S') || is_key_down(264)) {
+                drop_interval = 0.05;
+            } 
+            else {
+                drop_interval = 0.5;
+            }
+    
+            if (get_time() - last_drop_time >= drop_interval) {
+                if (can_place(current_piece.row + 1, current_piece.col, current_piece.grid)) {
+                    current_piece.row++;
+                    last_drop_time = get_time();
+                }
+                else {
+                    int i = 0;
+                    while (i < 4) {
+                        int j = 0;
+                        while (j < 4) {
+                            if (current_piece.grid[i][j] != 0) {
+                                board[current_piece.row + i][current_piece.col + j] = current_piece.type + 1;
+                            }
+                            j++;
+                        }
+                        i++;
+                    }
+                    int cleared = clear_lines();
+                    if (cleared > 0 && cleared < 4) {
+                        score += (cleared * 200) - 100;
+                        cout << "Score: " << score << endl;
+                    }
+                    else if (cleared == 4){
+                        score += 800;
+                        cout << "Score: " << score << endl;
+                    }
+                    spawn_piece(current_piece);
+                    
+                    if (!can_place(current_piece.row, current_piece.col, current_piece.grid)) {
+                        cout << "Game Over! Final Score: " << score << endl;
+                        state = 3;
+                    }
+    
+                    last_drop_time = get_time();
+                }
+            }
+            
+            if (is_key_pressed('A') || is_key_pressed(263)) {
+                if (can_place(current_piece.row, current_piece.col - 1, current_piece.grid)) {
+                    current_piece.col--;
+                }
+            }
+    
+            if (is_key_pressed('D') || is_key_pressed(262)) {
+                if (can_place(current_piece.row, current_piece.col + 1, current_piece.grid)) {
+                    current_piece.col++;
+                }
+            }
+    
+    
+            if (is_key_pressed('W') || is_key_pressed(265)) {
+                rotate(current_piece);
+            }
+    
+            clear_screen(img, 0, 0, 0);
+            int row = 0;
+            while (row < 20) {
+                int col = 0;
+                while (col < 10) {
+                    draw_cell(img, row, col, board[row][col]);
+                    col++;
+                }
+                row++;
+            }
+    
+            int i = 0;
+            while (i < 4) {
+                int j = 0;
+                while (j < 4) {
+                    if (current_piece.grid[i][j] != 0) {
+                        draw_cell(img, current_piece.row + i, current_piece.col + j, current_piece.type + 1);
+                    }
+                    j++;
+                }
+                i++;
+            }
+    
         }
+        else if (state == 2){
+            clear_screen(img, 0, 0, 0);
+            int row = 0;
+            while (row < 20) {
+                int col = 0;
+                while (col < 10) {
+                    draw_cell(img, row, col, board[row][col]);
+                    col++;
+                }
+                row++;
+            }
 
+            int i = 0;
+            while (i < 4) {
+                int j = 0;
+                while (j < 4) {
+                    if (current_piece.grid[i][j] != 0) {
+                        draw_cell(img, current_piece.row + i, current_piece.col + j, current_piece.type + 1);
+                    }
+                    j++;
+                }
+                i++;
+            }
+
+            draw_text(img, "PAUSED", 182, 100, 5, 255, 255, 255);
+            draw_rect(img, 140, 280, 200, 50, 40, 180, 90);
+            draw_text(img, "RESUME", 194, 295, 4, 255, 255, 255);
+
+            if (is_clicked(140, 280, 200, 50) || is_key_pressed(256)) {
+                state = 1;
+                last_drop_time = get_time();
+            }
+        }
+        else if (state == 3) {
+            clear_screen(img, 0, 0, 0);
+            int row = 0;
+            while (row < 20) {
+                int col = 0;
+                while (col < 10) {
+                    draw_cell(img, row, col, board[row][col]);
+                    col++;
+                }
+                row++;
+            }
+
+            draw_text(img, "GAME OVER", 152, 100, 5, 255, 255, 255);
+            draw_rect(img, 140, 280, 200, 50, 40, 180, 90);
+            draw_text(img, "RETRY", 202, 295, 4, 255, 255, 255);
+
+            if (is_clicked(140, 280, 200, 50) || is_key_pressed(257)) {
+                int row = 0;
+                while (row < 20) {
+                    int col = 0;
+                    while (col < 10) {
+                        board[row][col] = 0;
+                        col++;
+                    }
+                    row++;
+                }
+                score = 0;
+                spawn_piece(current_piece);
+                last_drop_time = get_time();
+                state = 1;
+            }
+        }
     }
-
     return 0;
 }
 
