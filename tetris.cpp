@@ -45,7 +45,7 @@ struct Piece{
 };
 
 void spawn_piece(Piece&p){
-    p.type = 4;
+    p.type = rand() % 7;
     int row = 0;
     while(row < 4){
         int col = 0;
@@ -365,6 +365,7 @@ int main() {
     double drop_interval = 0.5;
     bool seeded = false;
     bool new_best = false;
+    double move_time = 0;
 
     int state = 0;  //0=menu, 1=playing, 2=paused, 3=gameover
     
@@ -437,16 +438,32 @@ int main() {
                 }
             }
             
+            int direction = 0;
             if (is_key_pressed('A') || is_key_pressed(263)) {
-                if (can_place(current_piece.row, current_piece.col - 1, current_piece.grid)) {
-                    current_piece.col--;
-                }
+                direction = -1;
             }
-    
-            if (is_key_pressed('D') || is_key_pressed(262)) {
-                if (can_place(current_piece.row, current_piece.col + 1, current_piece.grid)) {
-                    current_piece.col++;
+            else if (is_key_pressed('D') || is_key_pressed(262)) {
+                direction = 1;
+            }
+
+            if (direction != 0) {
+                if (can_place(current_piece.row, current_piece.col + direction, current_piece.grid)) {
+                    current_piece.col += direction;
                 }
+                move_time = get_time() + 0.15;
+            }
+            else if (get_time() >= move_time) {
+                if (is_key_down('A') || is_key_down(263)) {
+                    direction = -1;
+                }
+                else if (is_key_down('D') || is_key_down(262)) {
+                    direction = 1;
+                }
+
+                if (direction != 0 && can_place(current_piece.row, current_piece.col + direction, current_piece.grid)) {
+                    current_piece.col += direction;
+                }
+                move_time = get_time() + 0.05;
             }
     
     
