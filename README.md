@@ -126,16 +126,34 @@ will lose these marks.
 
 **How to use my program (controls):**
 
-- 
+- **A / Left Arrow:** Move piece left
+- **D / Right Arrow:** Move piece right
+- **S / Down Arrow:** Soft drop (speeds up falling)
+- **W / Up Arrow:** Rotate piece
+- **Space:** Hard drop (instant drop)
+- **Enter / Mouse Click:** Start game from menu, or Retry on Game Over screen
+- **Esc:** Pause / Resume game
+- **Q:** Quit the game
+- **Mouse:** Click menu buttons (`START`, `RESUME`, `RESTART`, `RETRY`, `QUIT`)
 
 **Features that work:**
 
-- 
+- Full menu, playing, paused, and game-over states with mouse and keyboard support
+- All 7 standard Tetris pieces with collision detection and spawning
+- Rotation with basic wall kicks (shifts left/right by 1 or 2 columns if blocked)
+- Soft drop, hard drop (`Space`), and held-key horizontal movement repeat
+- Line clearing with level-multiplied scoring (100 / 300 / 500 / 800 × level)
+- Level progression (increases every 5 lines cleared) and dynamic fall speed scaling (0.50s down to a 0.08s floor)
+- Persistent high score saving and loading via `highscore.txt` with a `NEW BEST!` indicator
+- Side HUD panel showing `NEXT` piece preview, `SCORE`, `BEST`, `LEVEL`, and controls
+- Game over detection and full state reset on Retry / Restart
 
 **Extra features (bonus):**
 
-- 
+- **Ghost piece:** Outlined preview showing where the current piece will land
+- **Line-clear wipe animation:** Outward-expanding wipe animation starting from where the piece landed before cleared rows collapse
+- **Custom bitmap font & UI:** Rendered text, borders, and dark-themed HUD
 
 **Known problems / things that do not work:**
 
-- 
+- Score text in the HUD fits up to 7 digits (`9999999`) before reaching the right edge of the window.
