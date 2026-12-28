@@ -284,7 +284,7 @@ void save_high_score(int hs) {
     }
 }
 
-void draw_hud(Picture& img, int score, int high_score, Piece& next_piece) {
+void draw_hud(Picture& img, int score, int high_score, Piece& next_piece, int level) {
     draw_rect(img, 300, 0, 180, 600, 25, 25, 30);
     draw_rect(img, 300, 0, 2, 600, 100, 100, 120);
 
@@ -315,16 +315,22 @@ void draw_hud(Picture& img, int score, int high_score, Piece& next_piece) {
         i++;
     }
 
-    draw_text(img, "SCORE", 345, 240, 4, 200, 200, 220);
+    draw_text(img, "SCORE", 315, 255, 3, 200, 200, 220);
     char score_text[16];
     int_to_text(score, score_text);
-    draw_text(img, score_text, 345, 275, 4, 255, 255, 255);
+    draw_text(img, score_text, 390, 255, 3, 255, 255, 255);
 
-    draw_text(img, "BEST", 352, 320, 4, 200, 200, 220);
+    draw_text(img, "BEST", 315, 295, 3, 200, 200, 220);
     char best_text[16];
     int_to_text(high_score, best_text);
-    draw_text(img, best_text, 352, 355, 4, 255, 215, 0);
+    draw_text(img, best_text, 390, 295, 3, 255, 215, 0);
 
+    draw_text(img, "LEVEL", 315, 335, 3, 200, 200, 220);
+    char level_text[16];
+    int_to_text(level, level_text);
+    draw_text(img, level_text, 390, 335, 3, 0, 255, 255);
+
+    draw_rect(img, 315, 385, 150, 1, 70, 70, 85);
     draw_text(img, "A/<- LEFT", 320, 410, 3, 160, 160, 175);
     draw_text(img, "D/-> RIGHT", 320, 435, 3, 160, 160, 175);
     draw_text(img, "S/| SPEED UP", 320, 460, 3, 160, 160, 175);
@@ -335,7 +341,7 @@ void draw_hud(Picture& img, int score, int high_score, Piece& next_piece) {
     
 }
 
-void reset_game(Piece& current_piece, Piece& next_piece, int& score, double& last_drop_time, int& state, bool& new_best) {
+void reset_game(Piece& current_piece, Piece& next_piece, int& score, double& last_drop_time, int& state, bool& new_best, int& lines_cleared, int& level) {
     int row = 0;
     while (row < 20) {
         int col = 0;
@@ -351,11 +357,16 @@ void reset_game(Piece& current_piece, Piece& next_piece, int& score, double& las
     spawn_piece(next_piece);
     last_drop_time = get_time();
     state = 1;
+    lines_cleared = 0;
+    level = 1;
 }
 
 int main() {
     int score = 0;
     int high_score = load_high_score();
+    int lines_cleared = 0;
+    int level = 1;
+
     img.W = 480;
     img.H = 600;
 
@@ -405,7 +416,10 @@ int main() {
                 drop_interval = 0.05;
             } 
             else {
-                drop_interval = 0.5;
+                drop_interval = 0.5 - (level - 1) * 0.05;
+                if (drop_interval < 0.08) {
+                    drop_interval = 0.08;
+                }
             }
     
             if (get_time() - last_drop_time >= drop_interval) {
@@ -417,16 +431,19 @@ int main() {
                     lock_piece(current_piece);
                     int cleared = clear_lines();
                     if (cleared > 0 && cleared < 4) {
-                        score += (cleared * 200) - 100;
+                        score += ((cleared * 200) - 100) * level;
                     }
                     else if (cleared == 4) {
-                        score += 800;
+                        score += 800 * level;
                     }
                     if (score > high_score) {
                         high_score = score;
                         save_high_score(high_score);
                         new_best = true;
                     }
+
+                    lines_cleared += cleared;
+                    level = 1 + (lines_cleared / 5);
 
                     current_piece = next_piece;
                     spawn_piece(next_piece);
@@ -480,7 +497,7 @@ int main() {
     
             clear_screen(img, 0, 0, 0);
             draw_board(img);
-            draw_hud(img, score, high_score, next_piece);
+            draw_hud(img, score, high_score, next_piece, level);
             draw_ghost(img, current_piece);
             draw_piece(img, current_piece);
     
@@ -488,7 +505,7 @@ int main() {
         else if (state == 2){
             clear_screen(img, 0, 0, 0);
             draw_board(img);
-            draw_hud(img, score, high_score, next_piece);
+            draw_hud(img, score, high_score, next_piece, level);
             draw_piece(img, current_piece);
 
             draw_rect(img, 118, 78, 244, 344, 120, 120, 140);
@@ -511,7 +528,7 @@ int main() {
             }
             
             if (is_clicked(140, 270, 200, 50)) {
-                reset_game(current_piece, next_piece, score, last_drop_time, state, new_best);
+                reset_game(current_piece, next_piece, score, last_drop_time, state, new_best, lines_cleared, level);
             }
 
             if (is_clicked(140, 340, 200, 50)) {
@@ -521,7 +538,7 @@ int main() {
         else if (state == 3) {
             clear_screen(img, 0, 0, 0);
             draw_board(img);
-            draw_hud(img, score, high_score, next_piece);
+            draw_hud(img, score, high_score, next_piece, level);
 
             draw_rect(img, 118, 78, 244, 344, 120, 120, 140);
             draw_rect(img, 120, 80, 240, 340, 20, 20, 25);
@@ -544,7 +561,7 @@ int main() {
             draw_text(img, "QUIT", 210, 325, 4, 255, 255, 255);
 
             if (is_clicked(140, 240, 200, 50) || is_key_pressed(257)) {
-                reset_game(current_piece, next_piece, score, last_drop_time, state, new_best);
+                reset_game(current_piece, next_piece, score, last_drop_time, state, new_best, lines_cleared, level);
             }
 
             if (is_clicked(140, 310, 200, 50)) {

@@ -10,7 +10,6 @@ struct Picture {
 
 void clear_screen(Picture& img, unsigned char r, unsigned char g, unsigned char b);
 void draw_cell(Picture& img, int row, int col, int colorId);
-bool can_place(const Picture& img, int row, int col);
 void draw_rect(Picture& img, int x, int y, int w, int h, int r, int g, int b);
 void draw_text(Picture& img, const char* text, int x, int y, int scale, int r, int g, int b);
 /*
